@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-import platform
+import sys
 from pathlib import Path
 
 from win_dev_doctor.models import BaseCheck, CheckResult, Status
@@ -25,7 +25,7 @@ class WindowsTerminalCheck(BaseCheck):
     order = 47
 
     def run(self) -> CheckResult:
-        if platform.system() != "Windows" or os.name != "nt":
+        if sys.platform != "win32":
             return CheckResult(
                 self.id,
                 self.name,

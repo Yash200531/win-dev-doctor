@@ -9,8 +9,7 @@ from win_dev_doctor.models import Status
 
 
 def _set_windows(monkeypatch) -> None:
-    monkeypatch.setattr(windows_terminal.platform, "system", lambda: "Windows")
-    monkeypatch.setattr(windows_terminal.os, "name", "nt")
+    monkeypatch.setattr(windows_terminal.sys, "platform", "win32")
 
 
 def _settings_path(tmp_path):
@@ -18,18 +17,7 @@ def _settings_path(tmp_path):
 
 
 def test_windows_terminal_skips_non_windows(monkeypatch) -> None:
-    monkeypatch.setattr(windows_terminal.platform, "system", lambda: "Linux")
-    monkeypatch.setattr(windows_terminal.os, "name", "posix")
-
-    result = windows_terminal.WindowsTerminalCheck().run()
-
-    assert result.status is Status.INFO
-    assert "skipped on non-Windows" in result.summary
-
-
-def test_windows_terminal_skips_when_os_name_is_not_nt(monkeypatch) -> None:
-    monkeypatch.setattr(windows_terminal.platform, "system", lambda: "Windows")
-    monkeypatch.setattr(windows_terminal.os, "name", "posix")
+    monkeypatch.setattr(windows_terminal.sys, "platform", "linux")
 
     result = windows_terminal.WindowsTerminalCheck().run()
 
