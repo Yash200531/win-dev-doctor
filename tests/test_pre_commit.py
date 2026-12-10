@@ -1,0 +1,79 @@
+"""Tests for the pre-commit availability check."""
+
+from __future__ import annotations
+
+from win_dev_doctor.checks import pre_commit
+from win_dev_doctor.models import Status
+
+VERSION = "pre-commit 4.2.0"
+
+
+def test_missing_tool_is_information(monkeypatch) -> None:
+    monkeypatch.setattr(pre_commit.shutil, "which", lambda binary: None)
+
+    result = pre_commit.PreCommitCheck().run()
+
+    assert result.status is Status.INFO
+    assert "not installed" in result.summary
+
+
+def test_installed_tool_reports_version(monkeypatch) -> None:
+    monkeypatch.setattr(pre_commit.shutil, "which", lambda binary: f"/usr/bin/{binary}")
+    monkeypatch.setattr(pre_commit, "_pre_commit_version", lambda: VERSION)
+
+    result = pre_commit.PreCommitCheck().run()
+
+    assert result.status is Status.OK
+    assert VERSION in result.summary
+
+
+def test_unreadable_version_warns(monkeypatch) -> None:
+    monkeypatch.setattr(pre_commit.shutil, "which", lambda binary: f"/usr/bin/{binary}")
+    monkeypatch.setattr(pre_commit, "_pre_commit_version", lambda: None)
+
+    result = pre_commit.PreCommitCheck().run()
+
+    assert result.status is Status.WARN
+    assert "could not be read" in result.summary
+
+
+def test_version_uses_pre_commit_version_flag(monkeypatch) -> None:
+    class Proc:
+        returncode = 0
+        stdout = f"{VERSION}\nextra details\n"
+        stderr = ""
+
+    def fake_run(args, **kwargs):
+        assert args == ["pre-commit", "--version"]
+        assert kwargs["timeout"] == 3
+        return Proc()
+
+    monkeypatch.setattr(pre_commit.subprocess, "run", fake_run)
+
+    assert pre_commit._pre_commit_version() == VERSION
+
+
+def test_version_is_none_on_nonzero_exit(monkeypatch) -> None:
+    class Proc:
+        returncode = 1
+        stdout = ""
+        stderr = "failed"
+
+    monkeypatch.setattr(pre_commit.subprocess, "run", lambda *args, **kwargs: Proc())
+
+    assert pre_commit._pre_commit_version() is None
+
+
+def test_version_is_none_when_tool_cannot_start(monkeypatch) -> None:
+    def fail(*args, **kwargs):
+        raise OSError("not found")
+
+    monkeypatch.setattr(pre_commit.subprocess, "run", fail)
+
+    assert pre_commit._pre_commit_version() is None
+
+
+def test_check_is_discovered() -> None:
+    from win_dev_doctor.registry import discover_checks
+
+    assert "pre-commit" in {check.id for check in discover_checks()}
