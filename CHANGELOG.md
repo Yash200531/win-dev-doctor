@@ -2,6 +2,18 @@
 
 All notable changes to `win-dev-doctor` are documented in this file.
 
+## [0.4.5] - 2026-12-11 (1-Week Anniversary Release)
+
+### Added
+- 12 new community-contributed checks: `path_length` (persisted Windows PATH length limits, `#332`), `cloudflared` (`#333`), `watchexec` (`#334`), `pre_commit` (`#335`), `cuda` (`#336`), `corepack` (`#337`), `terraform` / OpenTofu (`#338`), `git_signing` (`#339`), `choco` (`#340`), `just` (`#341`), `lazygit` (`#342`), and `bun` (`#343`).
+
+### Fixed
+- Pinned `README.md` CI badge to `branch=main` and dropped `macos-latest` from `ci.yml` due to GitHub Actions queue timeouts.
+
+### Contributors
+Huge thank you to everyone who contributed during the first week of `win-dev-doctor`:
+`@reillywalter`, `@FranklinNexus`, `@Alkhanizi-hashem`, `@Yaswanth-15`, `@ktwu1997`, `@hedigrrr1`, `@NginxL`, `@adhirajdevtiwari`, `@ryzetv7505`, `@Mugunth007`, `@devashish10079`, `@friedman-max`, `@rithuvarshiniudhayakumar-oss`, `@Aadithya-kl`, `@omarelshamy25x`, `@ocakciomursel-pixel`, `@Daronely`, `@amulyapalani`, `@Yash200531`, `@Priyanshu8959`, `@kalongol`, `@mir-ashiq`, `@qorud02`, `@zaytrillinaudio`, `@janya-mahesh`, `@s1reyash`, `@prathameshsawant6636`, `@TheNinoDev`, `@Turbo-Light`, `@KiranSinha872`, `@chenxiaokeng666-prog`, `@gardemia-desing`, `@anushkasingh-commits`, `@Abdulrehman1978`.
+
 ## [0.4.4] - 2026-12-10
 
 ### Added
