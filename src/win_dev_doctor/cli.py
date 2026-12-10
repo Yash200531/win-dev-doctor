@@ -817,6 +817,10 @@ def fix(
         bool,
         typer.Option("--symlinks", help="Show guided steps to enable Windows Developer Mode for symlinks."),
     ] = False,
+    interactive: Annotated[
+        bool,
+        typer.Option("--interactive", "-i", help="Interactively confirm each fix step."),
+    ] = False,
 ) -> None:
     """Safely fix user PATH and Git Windows settings with automatic backup and rollback."""
     if symlinks:
@@ -838,6 +842,15 @@ def fix(
             console.print("[yellow]No backups found to roll back.[/yellow]")
             raise typer.Exit(code=1)
         console.print(f"[green]Restored backup:[/green] {restored}")
+        return
+
+    if interactive:
+        do_path = not no_path and typer.confirm("Apply user PATH cleanup?", default=True)
+        do_git = not no_git and typer.confirm("Apply Git Windows settings?", default=True)
+        if not do_path and not do_git:
+            console.print("[yellow]No fixes selected.[/yellow]")
+            return
+        _run_fix_flow(dry_run=dry_run, yes=True, fix_path=do_path, fix_git=do_git)
         return
 
     _run_fix_flow(dry_run=dry_run, yes=yes, fix_path=not no_path, fix_git=not no_git)
@@ -1086,6 +1099,44 @@ def tui() -> None:
             clean(yes=False)
         else:
             console.print("[yellow]Unknown option. Choose 1, 2, 3, or q.[/yellow]")
+
+
+@app.command()
+def init(
+    output: Annotated[
+        Path,
+        typer.Option("--output", "-o", help="Path to write the .wdd.toml config file."),
+    ] = Path(".wdd.toml"),
+    force: Annotated[
+        bool,
+        typer.Option("--force", "-f", help="Overwrite existing .wdd.toml if it exists."),
+    ] = False,
+) -> None:
+    """Generate a .wdd.toml project configuration file."""
+    if output.exists() and not force:
+        console.print(f"[yellow]{output} already exists. Use --force to overwrite.[/yellow]")
+        raise typer.Exit(code=1)
+
+    checks = ["path", "env", "git", "ports"]
+    if Path("pyproject.toml").exists():
+        checks.extend(["python_launcher", "ruff_tool"])
+    if Path("package.json").exists():
+        checks.extend(["node_managers", "js_global_path"])
+    if Path("Cargo.toml").exists():
+        checks.append("rust")
+    if Path("go.mod").exists():
+        checks.append("golang")
+    if Path("Dockerfile").exists():
+        checks.append("docker")
+
+    checks_toml = ", ".join(f'"{c}"' for c in checks)
+    content = (
+        "# win-dev-doctor project configuration\n"
+        "[wdd]\n"
+        f"checks = [{checks_toml}]\n"
+    )
+    output.write_text(content, encoding="utf-8")
+    console.print(f"[green]Created {output}[/green] ({len(checks)} checks configured)")
 
 
 def main() -> None:

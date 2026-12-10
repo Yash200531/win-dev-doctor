@@ -2,6 +2,19 @@
 
 All notable changes to `win-dev-doctor` are documented in this file.
 
+## [0.4.4] - 2026-12-10
+
+### Added
+- `wdd init` command to generate a `.wdd.toml` project config with auto-detected checks.
+- `wdd fix --interactive` (`-i`) step-by-step confirmation wizard for PATH and Git fixes.
+- `wdd://report` MCP resource (`resources/list` and `resources/read`) plus MCP troubleshooting prompts (`#322`).
+- 15 new community-contributed checks: `kustomize`, `oxlint`, `clang`, `starship_config`, `taskwarrior`, `glow`, `pip_config`, `poetry_tool`, `ruff_tool`, `windows_terminal`, `tldr`, `volta`, `k9s`, `caddy`, and `lazydocker`.
+- Light mode for standalone HTML reports (`#310`), JSON Schema output (`#314`), saved check report diffing (`#315`), `wdd setup --status` (`#316`), and README MCP client table (`#319`).
+- Expanded test suite to **635 passing unit tests** with **33 contributors**.
+
+### Fixed
+- Recognize PATH directory aliases without reporting false shadows (`#318`).
+
 ## [0.4.3] - 2026-12-09
 
 ### Added

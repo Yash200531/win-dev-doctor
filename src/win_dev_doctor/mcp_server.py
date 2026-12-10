@@ -363,7 +363,11 @@ def handle_jsonrpc_message(msg: dict[str, Any]) -> dict[str, Any] | None:
             "id": msg_id,
             "result": {
                 "protocolVersion": version,
-                "capabilities": {"tools": {"listChanged": False}, "prompts": {"listChanged": False}},
+                "capabilities": {
+                    "tools": {"listChanged": False},
+                    "prompts": {"listChanged": False},
+                    "resources": {"listChanged": False},
+                },
                 "serverInfo": {
                     "name": "win-dev-doctor",
                     "title": "Win Dev Doctor MCP",
@@ -400,6 +404,37 @@ def handle_jsonrpc_message(msg: dict[str, Any]) -> dict[str, Any] | None:
             "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
         }
         return {"jsonrpc": "2.0", "id": msg_id, "result": result}
+
+    if method == "resources/list":
+        resources = [
+            {
+                "uri": "wdd://report",
+                "name": "Diagnostic Report",
+                "description": "Full JSON diagnostic report from win-dev-doctor checks.",
+                "mimeType": "application/json",
+            }
+        ]
+        return {"jsonrpc": "2.0", "id": msg_id, "result": {"resources": resources}}
+
+    if method == "resources/read":
+        uri = params.get("uri") if isinstance(params, dict) else None
+        if uri != "wdd://report":
+            error = {"code": -32602, "message": "Unknown resource URI"}
+            return {"jsonrpc": "2.0", "id": msg_id, "error": error}
+        report = call_mcp_tool("check_environment", {})
+        return {
+            "jsonrpc": "2.0",
+            "id": msg_id,
+            "result": {
+                "contents": [
+                    {
+                        "uri": "wdd://report",
+                        "mimeType": "application/json",
+                        "text": json.dumps(report, indent=2),
+                    }
+                ]
+            },
+        }
 
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": msg_id, "result": {"tools": MCP_TOOLS}}
